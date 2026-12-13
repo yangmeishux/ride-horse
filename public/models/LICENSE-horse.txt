@@ -1,0 +1,11 @@
+horse.glb
+
+来源：Grab3D「Bay Horse」（栗色马），https://grab3d.com/models/animals/horse/
+许可：CC0 1.0 Universal（公有领域，可商用，无需署名）
+
+本项目对原模型做了以下改动：
+- 减面：从约 36.6 万面减到约 12.8 万面（gltf-transform simplify）。
+- 绑骨：添加 12 根骨骼（Joint_Root、Joint_Neck、Joint_Head、Joint_Tail、Joint_Leg_{FL,FR,BL,BR}_{Upper,Lower}），
+  并按距离为顶点分配蒙皮权重，使步态动画能驱动头颈、尾巴和四条腿。
+- 添加缰绳锚点 Anchor_Bit_L / Anchor_Bit_R，挂在马头骨骼下。
+- 马身材质重命名为 HorseCoat，以便毛色切换。

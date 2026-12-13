@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>骑马体验 · 复刻练习</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #bcd4a3; }
+      #view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+      #view[data-dragging] { cursor: grabbing; }
+      #gaits {
+        position: fixed; left: 50%; top: 12px; transform: translateX(-50%);
+        display: flex; gap: 4px; padding: 4px; border-radius: 99px;
+        font: 14px/1 system-ui, sans-serif; color: #182016;
+        background: #f6f6e7d9; box-shadow: 0 2px 12px #1d221733;
+      }
+      #gaits button {
+        font: inherit; color: inherit; cursor: pointer; border: 0;
+        background: transparent; border-radius: 99px; padding: 8px 12px;
+        display: flex; align-items: center; gap: 4px;
+      }
+      #gaits kbd {
+        font: 11px/1 system-ui, sans-serif; opacity: 0.55;
+        border: 1px solid currentColor; border-radius: 4px; padding: 1px 3px;
+      }
+      #gaits button[aria-pressed="true"] { background: #2f4a2a; color: #fffdf2; }
+      #gaits button { white-space: nowrap; }
+      /* 窄屏（手机竖屏）：步态按钮横向铺满，放在提示文字下方；地图默认收起 */
+      @media (max-width: 600px) {
+        #gaits { left: 12px; right: 12px; top: 84px; transform: none; justify-content: space-between; }
+        #gaits button { flex: 1; justify-content: center; padding: 8px 4px; }
+      }
+      #hud {
+        position: fixed; left: 12px; top: 12px; padding: 6px 10px;
+        font: 13px/1.4 system-ui, sans-serif; color: #182016;
+        background: #f6f6e7c7; border-radius: 8px; pointer-events: none;
+      }
+      @media (max-width: 600px) {
+        #hud { right: 12px; top: 186px; font-size: 12px; text-align: center; }
+        #controls .status {
+          display: flex; position: fixed; top: 136px; left: 12px; right: 12px; gap: 10px; align-items: center;
+          padding: 6px 10px; background: #f6f6e7d9; border-radius: 10px; box-shadow: 0 2px 12px #1d221733;
+        }
+        #controls .status .row { flex: 1; min-width: 0; }
+        #controls .status .stamina { width: auto; flex: 1; }
+      }
+      #map-panel {
+        position: fixed; right: 12px; top: 12px; width: 230px; padding: 6px;
+        font: 13px/1.4 system-ui, sans-serif; color: #182016;
+        background: #f6f6e7d9; border-radius: 10px; box-shadow: 0 2px 12px #1d221733;
+      }
+      #map-panel button {
+        font: inherit; color: inherit; cursor: pointer; border: 1px solid #18201633;
+        background: #fffdf2; border-radius: 6px; padding: 4px 8px;
+      }
+      #map-panel .map-toggle { width: 100%; }
+      #map-panel .map-body[hidden] { display: none; }
+      #map-panel svg { display: block; width: 100%; height: auto; margin: 6px 0; border-radius: 6px; background: #e6ecd3; }
+      #map-panel .map-jumps { display: flex; gap: 6px; }
+      #map-panel .map-jumps button { flex: 1; }
+      #controls {
+        position: fixed; left: 12px; bottom: 12px; padding: 8px 10px;
+        font: 13px/1.4 system-ui, sans-serif; color: #182016;
+        background: #f6f6e7d9; border-radius: 10px; box-shadow: 0 2px 12px #1d221733;
+        display: grid; gap: 6px;
+      }
+      #controls .row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      @media (min-width: 601px) { #controls .status { display: contents; } }
+      #controls .row > span { width: 2.6em; color: #3a4a35; }
+      #controls button {
+        font: inherit; color: inherit; cursor: pointer; border: 1px solid #18201633;
+        background: #fffdf2; border-radius: 6px; padding: 3px 7px;
+      }
+      #controls .stamina { width: 120px; height: 8px; border-radius: 4px; background: #18201622; overflow: hidden; }
+      #controls .stamina i { display: block; height: 100%; width: 100%; background: #5d8a4a; transition: width 0.3s; }
+      #controls button[aria-pressed="true"] { background: #2f4a2a; color: #fffdf2; border-color: #2f4a2a; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">加载中…</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

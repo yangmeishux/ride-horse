@@ -1,0 +1,6 @@
+文件：hand-right.glb（写实右手，已绑骨骼与蒙皮）
+来源：Innerscene「Posable anatomical right hand」，https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f
+许可：CC0 1.0 Universal（公有领域，可商用，无需署名）
+基于 MakeHuman/MPFB CC0 人体、骨骼与蒙皮资源制作。
+
+本项目未修改该模型文件；在代码中按骨骼名称摆出握缰绳姿势，并通过父节点镜像得到左手。

@@ -1,0 +1,4 @@
+文件：grass_ground、leaves_forest_ground、dirt_floor（每个 _diffuse.jpg 和 _normal.jpg）
+来源：Poly Haven，https://polyhaven.com/a/grass_ground 、https://polyhaven.com/a/leaves_forest_ground 、https://polyhaven.com/a/dirt_floor
+许可：CC0 1.0 Universal（公有领域，可商用，无需署名）
+处理：取 1K 分辨率的漫反射（Diffuse）和 OpenGL 法线（nor_gl）。

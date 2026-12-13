@@ -1,0 +1,8 @@
+文件：island_tree_01.glb、island_tree_02.glb（写实阔叶树）
+来源：Poly Haven，https://polyhaven.com/a/island_tree_01 、https://polyhaven.com/a/island_tree_02
+许可：CC0 1.0 Universal（公有领域，可商用，无需署名）
+
+本项目对原模型做了以下处理（tools/prepare-tree.mjs，基于 gltf-transform）：
+- 减面：枝叶 1.6 万~1.1 万面减到约 3.7 万 / 2.3 万面（meshopt 简化），叶片保留主要形状。
+- 纹理：缩放到 512 像素并转为 WebP。
+- 合并冗余顶点与去除无用节点。
