@@ -5,11 +5,11 @@ import * as THREE from 'three';
 // 图集按季节重新烘焙（颜色随季节变化），几何和位置不变。
 
 export const FRAMES = 8; // 每种树的方向数（每 45 度一帧）
-export const FRAME_PX = 256; // 每帧的像素边长
-export const ROWS = 4; // 0~2：阔叶三种树冠变体；3：针叶
-export const WINDOW_HALF = 6; // 每帧水平覆盖 ±6 米
-export const WINDOW_Y_LO = -1; // 每帧竖直覆盖 -1 ~ 11 米，树根在 0 米
-export const WINDOW_Y_HI = 11;
+export const FRAME_PX = 224; // 每帧的像素边长
+export const ROWS = 8; // 每行一个树种变体（与 tree-pool.ts 的 POOL_SIZE 相同）
+export const WINDOW_HALF = 7; // 每帧水平覆盖 ±7 米
+export const WINDOW_Y_LO = -1; // 每帧竖直覆盖 -1 ~ 12 米，树根在 0 米
+export const WINDOW_Y_HI = 12;
 const CAMERA_DIST = 60; // 烘焙相机离树的距离（正交相机，距离只影响裁剪）
 
 export interface BillboardTree {
@@ -115,9 +115,9 @@ float bFrame = mod(floor(bAng / 0.78539816 + 0.5) + 64.0, 8.0);
 // 面片朝向相机：右方向与相机的右方向一致（和烘焙时的图像横向一致）
 vec2 bDir = normalize(vec2(bToCam.x, bToCam.z) + vec2(1e-6));
 vec3 bRight = vec3(bDir.y, 0.0, -bDir.x);
-float bY = (position.y + 0.5) * 12.0 + ${WINDOW_Y_LO.toFixed(1)};
-vec3 bWorld = aBase + bRight * (position.x * 12.0 * aParams.y) + vec3(0.0, bY * aParams.z, 0.0);
-vMapUv = vec2((bFrame + uv.x) / 8.0, (aParams.w + uv.y) / 4.0);
+float bY = (position.y + 0.5) * ${(WINDOW_Y_HI - WINDOW_Y_LO).toFixed(1)} + ${WINDOW_Y_LO.toFixed(1)};
+vec3 bWorld = aBase + bRight * (position.x * ${(2 * WINDOW_HALF).toFixed(1)} * aParams.y) + vec3(0.0, bY * aParams.z, 0.0);
+vMapUv = vec2((bFrame + uv.x) / ${FRAMES}.0, (aParams.w + uv.y) / ${ROWS}.0);
 vBbTint = aTint;
 vec4 mvPosition = viewMatrix * vec4(bWorld, 1.0);
 gl_Position = projectionMatrix * mvPosition;`

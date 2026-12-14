@@ -89,29 +89,7 @@ scene.add(createStable());
 const reserved = (x: number, z: number) =>
   Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE_WATER_RADIUS * 1.5 ||
   Math.hypot(x - STABLE.x, z - STABLE.z) < STABLE_CLEARANCE;
-const scenery = createScenery(trail.samples, reserved, { renderer, sunOffset: SUN_OFFSET });
-// 近景写实阔叶树（Poly Haven CC0），加载后替换掉对应位置的程序化树
-const loadGltf = (url: string) => new Promise<{ scene: THREE.Group }>((resolve, reject) => {
-  new GLTFLoader().load(url, resolve, undefined, reject);
-});
-const heroReady = Promise.all([
-  loadGltf('/models/trees/island_tree_01.glb').then(g => scenery.setHeroModel(0, g.scene)),
-  loadGltf('/models/trees/island_tree_02.glb').then(g => scenery.setHeroModel(1, g.scene)),
-]);
-// 近景树都放好以后，从正上方渲染一次场景作为小地图底图（树、路、湖与画面一致）
-heroReady.then(() => {
-  const base = bakeTopDown(renderer, scene, {
-    size: 1024,
-    centerX: 0,
-    centerZ: 10,
-    halfSize: 180,
-    sky: '#cfe0ea',
-    hide: [sky.mesh, horseRoot, camera],
-  });
-  mapUI.setBase(base);
-  // 树都放好以后，沿太阳方向烘焙一次树冠遮挡图（之后世界固定，不随骑手移动）
-  bakeCanopyLight(renderer, scene, SUN_OFFSET);
-});
+const scenery = createScenery(trail.samples, reserved, { renderer, sunOffset: SUN_OFFSET, scene });
 scene.add(scenery.group);
 
 // 地图：点击小路或使用快捷按钮跳转
@@ -145,6 +123,24 @@ function setSeason(season: Season) {
   sound.setSeason(season);
 }
 setSeason('normal');
+// 树都放好以后，从正上方渲染一次场景作为小地图底图（树、路、湖与画面一致）。
+// 路面贴图是异步加载的，必须等它加载完再烘焙，否则底图里路会丢失。
+const bakeMinimap = () => {
+  const roadMap = (trail.mesh.material as THREE.MeshStandardMaterial).map;
+  if (!roadMap?.image) {
+    requestAnimationFrame(bakeMinimap);
+    return;
+  }
+  mapUI.setBase(bakeTopDown(renderer, scene, {
+    size: 1024,
+    centerX: 0,
+    centerZ: 10,
+    halfSize: 180,
+    sky: '#cfe0ea',
+    hide: [sky.mesh, horseRoot, camera],
+  }));
+};
+bakeMinimap();
 
 // 写实手模型（CC0），加载后挂到骑手的袖子下面
 new GLTFLoader().load('/models/hand-right.glb', gltf => rider.setHandModel(gltf.scene));
