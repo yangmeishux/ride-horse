@@ -1,5 +1,5 @@
 import type { Route } from './route';
-import { LAKE, LAKE_WATER_RADIUS } from './terrain';
+import { LAKE, LAKE_WATER_RADIUS, WATERLINE, lakeOutline } from './terrain';
 import { STABLE } from './landmarks';
 import { mulberry32 } from './rng';
 
@@ -127,8 +127,10 @@ export function createMap(route: Route, onSeek: (u: number) => void, woods: Wood
   });
 
   // 湖：渐变水面加一圈浅色岸线
-  svgEl('circle', { cx: LAKE.x, cy: LAKE.z, r: LAKE_WATER_RADIUS + 1.5, fill: '#e9e2c4' }, drawn);
-  svgEl('circle', { cx: LAKE.x, cy: LAKE.z, r: LAKE_WATER_RADIUS, fill: 'url(#map-lake)', stroke: '#4d88a6', 'stroke-width': 0.8 }, drawn);
+  // 岸线与 3D 场景一致：沿同一条不规则轮廓（lakeOutline）
+  const lakeD = 'M' + lakeOutline(WATERLINE, 72).map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L') + 'Z';
+  svgEl('path', { d: lakeD, fill: '#e9e2c4', stroke: '#e9e2c4', 'stroke-width': 3, 'stroke-linejoin': 'round' }, drawn);
+  svgEl('path', { d: lakeD, fill: 'url(#map-lake)', stroke: '#4d88a6', 'stroke-width': 0.8 }, drawn);
 
   // 小路：深色边线加浅色路面，比单线更像土路
   const d = 'M' + pts.slice(0, SAMPLES).map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L') + 'Z';

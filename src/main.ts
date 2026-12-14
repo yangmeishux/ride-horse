@@ -3,7 +3,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createGait } from './gait';
 import { createRide, RideMode } from './ride';
 import { createRoute, buildTrail } from './route';
-import { createGround, terrainY, LAKE, LAKE_WATER_RADIUS } from './terrain';
+import { createGround, terrainY, LAKE, lakeRatio } from './terrain';
+import { createShore } from './shore';
 import { createScenery } from './scenery';
 import { createLake, createStable, STABLE, STABLE_CLEARANCE } from './landmarks';
 import { createMap } from './map';
@@ -85,12 +86,15 @@ scene.add(trail.mesh);
 scene.add(createLake());
 scene.add(createStable());
 
-// 湖和厩舎附近不种树和草
+// 湖和厩舎附近不种树和草（湖的范围按不规则岸线计算，1.34 倍岸线外缘以内）
 const reserved = (x: number, z: number) =>
-  Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE_WATER_RADIUS * 1.5 ||
+  lakeRatio(x, z) < 1.34 ||
   Math.hypot(x - STABLE.x, z - STABLE.z) < STABLE_CLEARANCE;
 const scenery = createScenery(trail.samples, reserved, { renderer, sunOffset: SUN_OFFSET, scene });
 scene.add(scenery.group);
+// 湖岸：卵石和岸边的芦苇
+const shore = createShore(trail.samples);
+scene.add(shore.group);
 
 // 地图：点击小路或使用快捷按钮跳转
 const { ui: mapUI, places } = createMap(route, u => ride.seek(u), scenery.woods);
@@ -118,6 +122,7 @@ function setSeason(season: Season) {
   scene.environment = skyEnv.update(palette.zenith, palette.sky, palette.cloudCover, palette.groundDark);
   ground.setSeason(season);
   scenery.setSeason(season);
+  shore.setSeason(season);
   // 冬季叶子隐藏，树冠遮光图要跟着变（只有可见的树冠会被烘焙）
   bakeCanopyLight(renderer, scene, SUN_OFFSET);
   sound.setSeason(season);
@@ -328,6 +333,7 @@ function animate() {
   headTurn += (standing - headTurn) * (1 - Math.exp(-dt * 1.5));
   elapsed += dt;
   scenery.setTime(elapsed); // 草丛随风摆动
+  shore.setTime(elapsed); // 岸边芦苇随风摆动
   const sway = 0.5 + 0.5 * Math.sin(elapsed * 0.35);
   const yaw = headTurn * sway * 0.45;
   if (headJoint) headJoint.rotation.y = yaw;

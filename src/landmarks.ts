@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { LAKE, LAKE_WATER_RADIUS, terrainY } from './terrain';
+import { LAKE, WATERLINE, lakeOutline, terrainY } from './terrain';
 
 // 厩舎的位置：路线起点北侧、路边外侧
 export const STABLE = { x: -30, z: 175 };
@@ -38,9 +38,14 @@ const WaterShader = {
     }`
 };
 
-// 湖面：用 Reflector 渲染倒影（岸边的树和天空），再用水面着色器上色
+// 湖面：按不规则岸线（lakeOutline）生成平面，用 Reflector 渲染倒影（岸边的树和天空），再用水面着色器上色。
+// Reflector 的反射平面取物体自身的旋转，所以这里把物体绕 X 轴转 -90°（平面朝上），几何体放在局部 XY 平面里。
 export function createLake(): Reflector {
-  const geo = new THREE.CircleGeometry(LAKE_WATER_RADIUS, 64).rotateX(-Math.PI / 2);
+  // 局部坐标：x 对应世界 x，局部 y = -(世界 z - LAKE.z)（绕 X 轴转 -90° 后 y 翻转到世界 z）
+  const shape = new THREE.Shape(
+    lakeOutline(WATERLINE, 96).map(p => new THREE.Vector2(p.x - LAKE.x, -(p.y - LAKE.z)))
+  );
+  const geo = new THREE.ShapeGeometry(shape);
   const water = new Reflector(geo, {
     color: new THREE.Color('#8fc0d6'),
     textureWidth: 512,
@@ -49,6 +54,7 @@ export function createLake(): Reflector {
     multisample: 0,
     shader: WaterShader
   });
+  water.rotation.x = -Math.PI / 2;
   water.position.set(LAKE.x, LAKE.level, LAKE.z);
   return water;
 }
